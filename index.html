@@ -343,12 +343,6 @@
                             <a class="btn btn-outline-primary" id="contactOutlook" href="https://outlook.live.com/mail/0/deeplink/compose?to=hello%40indigocow.com" target="_blank" rel="noopener noreferrer">Open Outlook</a>
                             <a class="btn btn-outline-primary" id="contactEmailApp" href="mailto:hello@indigocow.com">Open email app</a>
                         </div>
-                        <label class="form-label mt-4" for="contactEmailAddress">Or copy our email address</label>
-                        <div class="input-group">
-                            <input class="form-control" id="contactEmailAddress" type="text" value="hello@indigocow.com" readonly />
-                            <button class="btn btn-outline-primary" id="copyContactEmail" type="button">Copy</button>
-                        </div>
-                        <p class="small mt-2 mb-0" id="copyEmailStatus" role="status"></p>
                     </div>
                 </div>
             </div>
@@ -385,31 +379,17 @@
                 contactInquiryType.value = allowedInquiryTypes.includes(previousInquiryType) ? previousInquiryType : 'Customer Inquiry';
                 const inquiryType = contactInquiryType.value;
                 const storeAddress = locationEmails[location]?.[inquiryType];
-                const recipient = storeAddress || headOfficeEmail;
+                const recipient = ['Echo Park', 'Sawtelle'].includes(location) ? 'indigocowhq@gmail.com' : (storeAddress || headOfficeEmail);
                 const email = encodeURIComponent(recipient);
                 const subject = encodeURIComponent('Indigo Cow - ' + location + ' - ' + inquiryType);
                 document.getElementById('contactGmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + email + '&su=' + subject;
                 document.getElementById('contactOutlook').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + email + '&subject=' + subject;
                 document.getElementById('contactEmailApp').href = 'mailto:' + recipient + '?subject=' + subject;
-                document.getElementById('contactEmailAddress').value = recipient;
                 document.getElementById('contactLocationHelp').textContent = storeAddress ? 'Your email will go directly to the selected location.' : 'Your email will go to our head office.';
-                document.getElementById('copyEmailStatus').textContent = '';
             }
             contactLocation.addEventListener('change', updateContactLinks);
             contactInquiryType.addEventListener('change', updateContactLinks);
             updateContactLinks();
-            document.getElementById('copyContactEmail').addEventListener('click', async function () {
-                const address = document.getElementById('contactEmailAddress');
-                const status = document.getElementById('copyEmailStatus');
-                try {
-                    await navigator.clipboard.writeText(address.value);
-                    status.textContent = 'Email address copied.';
-                } catch (error) {
-                    address.focus();
-                    address.select();
-                    status.textContent = 'Please copy the selected email address.';
-                }
-            });
         </script>
         <script src="https://cdn.startbootstrap.com/sb-forms-latest.js"></script>
     </body>
