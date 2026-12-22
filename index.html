@@ -321,15 +321,23 @@
                         <label class="form-label" for="contactLocation">Which location is your inquiry about?</label>
                         <select class="form-select mb-2" id="contactLocation" aria-describedby="contactLocationHelp">
                             <option value="General / HQ">General / HQ</option>
-                            <option value="Wallingford">Wallingford</option>
-                            <option value="Echo Park">Echo Park</option>
-                            <option value="Sawtelle">Sawtelle</option>
-                            <option value="Costa Mesa">Costa Mesa</option>
+                            <option value="Wallingford">Wallingford (Seattle, WA)</option>
+                            <option value="Bellevue">Bellevue, WA</option>
+                            <option value="Echo Park">Echo Park (LA, CA)</option>
+                            <option value="Sawtelle">Sawtelle (LA, CA)</option>
+                            <option value="Costa Mesa">Costa Mesa (Orange County, CA)</option>
                             
                             
                             
                         </select>
-                        <p class="small" id="contactLocationHelp">Your selection will be added to the email subject.</p>
+                        <label class="form-label mt-2" for="contactInquiryType">What is your inquiry about?</label>
+                        <select class="form-select mb-2" id="contactInquiryType" aria-describedby="contactLocationHelp">
+                            <option value="Customer Inquiry">Customer Inquiry</option>
+                            <option value="Hiring">Hiring</option>
+                            <option value="Store Operations">Store Operations</option>
+                            <option value="Business / Franchise">Business / Franchise</option>
+                        </select>
+                        <p class="small" id="contactLocationHelp">Choose a location and inquiry type to see the correct email address.</p>
                         <div class="d-grid gap-2">
                             <a class="btn btn-primary" id="contactGmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hello%40indigocow.com" target="_blank" rel="noopener noreferrer">Open Gmail</a>
                             <a class="btn btn-outline-primary" id="contactOutlook" href="https://outlook.live.com/mail/0/deeplink/compose?to=hello%40indigocow.com" target="_blank" rel="noopener noreferrer">Open Outlook</a>
@@ -353,16 +361,37 @@
         <script src="js/scripts.js"></script>
         <script>
             const contactLocation = document.getElementById('contactLocation');
+            const contactInquiryType = document.getElementById('contactInquiryType');
+            const headOfficeEmail = 'hello@indigocow.com';
+            const locationEmails = {
+                'Wallingford': {
+                    'Customer Inquiry': 'hello@001.indigocow.com',
+                    'Hiring': 'join@001.indigocow.com',
+                    'Store Operations': 'store@001.indigocow.com'
+                },
+                'Bellevue': {
+                    'Customer Inquiry': 'hello@005.indigocow.com',
+                    'Hiring': 'join@005.indigocow.com',
+                    'Store Operations': 'store@005.indigocow.com'
+                }
+            };
             function updateContactLinks() {
-                const email = encodeURIComponent('hello@indigocow.com');
-                const subject = encodeURIComponent('Indigo Cow inquiry - ' + contactLocation.value);
+                const location = contactLocation.value;
+                const inquiryType = contactInquiryType.value;
+                const storeAddress = locationEmails[location]?.[inquiryType];
+                const recipient = storeAddress || headOfficeEmail;
+                const email = encodeURIComponent(recipient);
+                const subject = encodeURIComponent('Indigo Cow - ' + location + ' - ' + inquiryType);
                 document.getElementById('contactGmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + email + '&su=' + subject;
                 document.getElementById('contactOutlook').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + email + '&subject=' + subject;
-                document.getElementById('contactEmailApp').href = 'mailto:hello@indigocow.com?subject=' + subject;
+                document.getElementById('contactEmailApp').href = 'mailto:' + recipient + '?subject=' + subject;
+                document.getElementById('contactEmailAddress').value = recipient;
+                document.getElementById('contactLocationHelp').textContent = storeAddress ? 'Your email will go directly to the selected location.' : 'Your email will go to our head office.';
+                document.getElementById('copyEmailStatus').textContent = '';
             }
             contactLocation.addEventListener('change', updateContactLinks);
+            contactInquiryType.addEventListener('change', updateContactLinks);
             updateContactLinks();
-
             document.getElementById('copyContactEmail').addEventListener('click', async function () {
                 const address = document.getElementById('contactEmailAddress');
                 const status = document.getElementById('copyEmailStatus');
