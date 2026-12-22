@@ -377,6 +377,12 @@
             };
             function updateContactLinks() {
                 const location = contactLocation.value;
+                const allowedInquiryTypes = location === 'General / HQ'
+                    ? ['Customer Inquiry', 'Business / Franchise']
+                    : ['Customer Inquiry', 'Hiring', 'Store Operations'];
+                const previousInquiryType = contactInquiryType.value;
+                contactInquiryType.replaceChildren(...allowedInquiryTypes.map(type => new Option(type, type)));
+                contactInquiryType.value = allowedInquiryTypes.includes(previousInquiryType) ? previousInquiryType : 'Customer Inquiry';
                 const inquiryType = contactInquiryType.value;
                 const storeAddress = locationEmails[location]?.[inquiryType];
                 const recipient = storeAddress || headOfficeEmail;
